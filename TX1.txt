@@ -1,0 +1,266 @@
+using System;
+
+namespace Bai2
+{
+    internal class KhachHang
+    {
+        private string maKH;
+        private string gioiTinh;
+        private int soLuong;
+        private double donGia;
+
+        public string MaKH
+        {
+            get { return maKH; }
+            set { maKH = value; }
+        }
+
+        public string GioiTinh
+        {
+            get { return gioiTinh; }
+            set { gioiTinh = value; }
+        }
+
+        public int SoLuong
+        {
+            get { return soLuong; }
+            set { soLuong = value; }
+        }
+
+        public double DonGia
+        {
+            get { return donGia; }
+            set { donGia = value; }
+        }
+
+        public KhachHang() { }
+
+        public KhachHang(string maKH, string gioiTinh, int soLuong, double donGia)
+        {
+            this.maKH = maKH;
+            this.gioiTinh = gioiTinh;
+            this.soLuong = soLuong;
+            this.donGia = donGia;
+        }
+
+        public virtual double TinhTongTien()
+        {
+            return soLuong * donGia;
+        }
+
+        public override string ToString()
+        {
+            return $"MaKH: {maKH}\tGioiTinh: {gioiTinh}\tSoLuong: {soLuong}\tDonGia: {donGia}";
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj == null || !(obj is KhachHang))
+                return false;
+
+            KhachHang kh = (KhachHang)obj;
+            return this.maKH == kh.maKH;
+        }
+
+        public override int GetHashCode()
+        {
+            return maKH.GetHashCode();
+        }
+    }
+}
+
+
+
+using System;
+
+namespace Bai2
+{
+    internal class KhachHangVIP : KhachHang
+    {
+        private DateTime ngayLamThe;
+
+        public DateTime NgayLamThe
+        {
+            get { return ngayLamThe; }
+            set { ngayLamThe = value; }
+        }
+
+        public KhachHangVIP() : base() { }
+
+        public KhachHangVIP(string maKH, string gioiTinh, int soLuong, double donGia, DateTime ngayLamThe)
+            : base(maKH, gioiTinh, soLuong, donGia)
+        {
+            this.ngayLamThe = ngayLamThe;
+        }
+
+        public override double TinhTongTien()
+        {
+            double tongTien = SoLuong * DonGia; // dùng property
+
+            if (tongTien <= 1000)
+                return tongTien * 0.9;
+            else
+                return tongTien * 0.8;
+        }
+
+        public override string ToString()
+        {
+            double tongTien = SoLuong * DonGia;
+            string giam = tongTien <= 1000 ? "10%" : "20%";
+
+            return base.ToString() +
+                   $"\tNgayLamThe: {ngayLamThe:dd-MM-yyyy}" +
+                   $"\tGiamGia: {giam}" +
+                   $"\tTongTien: {TinhTongTien()}";
+        }
+    }
+}
+
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Bai2
+{
+    internal class Program
+    {
+        static List<KhachHang> ds = new List<KhachHang>();
+
+        static bool KiemTraTrung(string ma)
+        {
+            foreach (var kh in ds)
+            {
+                if (kh.MaKH == ma)
+                    return true;
+            }
+            return false;
+        }
+
+        static void HienThiDanhSach()
+        {
+            if (ds.Count == 0)
+            {
+                Console.WriteLine("Danh sach rong!");
+                return;
+            }
+
+            Console.WriteLine("\n===== DANH SACH =====");
+            foreach (var kh in ds)
+            {
+                Console.WriteLine(kh);
+            }
+        }
+
+        static void Main(string[] args)
+        {
+            int chon;
+
+            do
+            {
+                Console.WriteLine("\n===== MENU =====");
+                Console.WriteLine("1. Nhap khach hang");
+                Console.WriteLine("2. Hien thi danh sach");
+                Console.WriteLine("3. Xoa khach hang");
+                Console.WriteLine("4. Thoat");
+                Console.Write("Chon: ");
+
+                if (!int.TryParse(Console.ReadLine(), out chon))
+                {
+                    Console.WriteLine("Nhap sai!");
+                    continue;
+                }
+
+                switch (chon)
+                {
+                    case 1:
+                        Console.WriteLine("1. Khach thuong");
+                        Console.WriteLine("2. Khach VIP");
+                        Console.Write("Chon loai: ");
+                        int loai = int.Parse(Console.ReadLine());
+
+                        Console.Write("Ma KH: ");
+                        string ma = Console.ReadLine();
+
+                        if (KiemTraTrung(ma))
+                        {
+                            Console.WriteLine("Trung ma!");
+                            break;
+                        }
+
+                        Console.Write("Gioi tinh: ");
+                        string gt = Console.ReadLine();
+
+                        Console.Write("So luong: ");
+                        int sl = int.Parse(Console.ReadLine());
+
+                        Console.Write("Don gia: ");
+                        double dg = double.Parse(Console.ReadLine());
+
+                        if (loai == 1)
+                        {
+                            ds.Add(new KhachHang(ma, gt, sl, dg));
+                        }
+                        else if (loai == 2)
+                        {
+                            Console.Write("Ngay lam the (dd-MM-yyyy): ");
+                            DateTime ngay = DateTime.ParseExact(
+                                Console.ReadLine(),
+                                "dd-MM-yyyy",
+                                CultureInfo.InvariantCulture);
+
+                            ds.Add(new KhachHangVIP(ma, gt, sl, dg, ngay));
+                        }
+                        else
+                        {
+                            Console.WriteLine("Loai khong hop le!");
+                        }
+
+                        Console.WriteLine("Them thanh cong!");
+                        break;
+
+                    case 2:
+                        HienThiDanhSach();
+                        break;
+
+                    case 3:
+                        Console.Write("Nhap ma can xoa: ");
+                        string xoa = Console.ReadLine();
+
+                        bool tim = false;
+
+                        for (int i = 0; i < ds.Count; i++)
+                        {
+                            if (ds[i].MaKH == xoa)
+                            {
+                                ds.RemoveAt(i);
+                                tim = true;
+                                break;
+                            }
+                        }
+
+                        if (tim)
+                        {
+                            Console.WriteLine("Da xoa!");
+                            HienThiDanhSach();
+                        }
+                        else
+                        {
+                            Console.WriteLine("Khong tim thay!");
+                        }
+
+                        break;
+
+                    case 4:
+                        Console.WriteLine("Ket thuc!");
+                        break;
+
+                    default:
+                        Console.WriteLine("Nhap sai!");
+                        break;
+                }
+
+            } while (chon != 4);
+        }
+    }
+}
